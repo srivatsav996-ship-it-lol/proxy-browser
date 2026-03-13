@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Proxy Browser | Mango Kiwi Edition</title>
+    
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+
     <style>
         :root {
             --bg: #fdfcf0;
@@ -11,14 +15,13 @@
             --sidebar: #f2f0d8;
             --text: #2d3436;
             --tab-hover: #e0ddc0;
+            --kiwi: #badc58;
+            --mango: #ffb347;
             --strawberry: #ff7675;
             --midnight: #2d3436;
-            --mango: #ffb347;
-            --kiwi: #badc58;
         }
 
-        /* Basic Reset */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 
         body {
             background-color: var(--bg);
@@ -27,139 +30,192 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            transition: all 0.3s ease;
+            transition: background 0.5s ease, color 0.5s ease;
         }
 
-        /* Top Navigation */
+        /* Top Navigation Bar */
         .navbar {
-            height: 60px;
+            height: 65px;
             display: flex;
             align-items: center;
             padding: 0 20px;
-            background: rgba(255, 255, 255, 0.5);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(0,0,0,0.05);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
             z-index: 100;
         }
 
-        .nav-buttons { display: flex; gap: 15px; margin-right: 20px; }
-        .nav-btn { cursor: pointer; font-size: 1.2rem; opacity: 0.7; transition: 0.2s; }
-        .nav-btn:hover { opacity: 1; color: var(--kiwi); }
+        .nav-buttons { display: flex; gap: 18px; margin-right: 25px; align-items: center; }
+        .nav-btn { cursor: pointer; font-size: 1.3rem; opacity: 0.6; transition: 0.2s; user-select: none; }
+        .nav-btn:hover { opacity: 1; color: var(--mango); transform: scale(1.1); }
 
-        .search-container { flex-grow: 1; display: flex; justify-content: center; }
+        .search-container { flex-grow: 1; display: flex; justify-content: center; position: relative; }
         .search-bar {
-            width: 60%;
-            padding: 8px 20px;
-            border-radius: 20px;
-            border: 1px solid #ddd;
+            width: 70%;
+            padding: 10px 25px;
+            border-radius: 30px;
+            border: 1px solid rgba(0,0,0,0.1);
             outline: none;
-            transition: border-color 0.3s;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
         }
-        .search-bar:focus { border-color: var(--mango); }
+        .search-bar:focus { width: 80%; border-color: var(--kiwi); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
 
-        .right-icons { display: flex; gap: 15px; margin-left: 20px; }
+        .right-icons { display: flex; gap: 18px; margin-left: 25px; align-items: center; }
+
+        /* Main Layout */
+        .main-container { display: flex; flex-grow: 1; height: calc(100vh - 65px); position: relative; }
 
         /* Sidebar Tabs */
-        .main-container { display: flex; flex-grow: 1; height: calc(100vh - 60px); }
-
         #sidebar {
-            width: 250px;
+            width: 280px;
             background: var(--sidebar);
             border-right: 1px solid rgba(0,0,0,0.05);
-            padding: 20px 10px;
+            padding: 20px 15px;
             transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            transform: translateX(0);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
-        #sidebar.hidden { transform: translateX(-100%); position: absolute; }
+        #sidebar.hidden { transform: translateX(-100%); position: absolute; height: 100%; }
 
         .tab {
-            padding: 12px 15px;
-            margin-bottom: 5px;
-            border-radius: 8px;
+            padding: 14px 18px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all 0.2s;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
+            font-weight: 500;
+            color: inherit;
+            text-decoration: none;
         }
-        .tab:hover { background: var(--tab-hover); }
-        .tab.active { background: white; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .tab:hover { background: var(--tab-hover); transform: translateX(5px); }
+        .tab.active { background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.05); color: var(--text); }
+
+        /* Content Area */
+        .viewport {
+            flex-grow: 1;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+        }
 
         /* Settings Modal */
-        .modal {
+        .modal-overlay {
             display: none;
             position: fixed;
-            top: 50%;
-            left: 50%;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+        }
+        .modal {
+            position: absolute;
+            top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            z-index: 1000;
-            min-width: 300px;
+            padding: 35px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            width: 380px;
         }
 
-        .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
-        .theme-btn { padding: 10px; border: none; border-radius: 5px; cursor: pointer; color: white; }
+        .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+        .theme-btn { 
+            padding: 12px; border: none; border-radius: 10px; cursor: pointer; 
+            font-weight: bold; transition: transform 0.2s; color: white;
+        }
+        .theme-btn:active { transform: scale(0.95); }
 
-        /* Keyboard Shortcut Hint */
-        .hint { position: fixed; bottom: 10px; right: 10px; font-size: 0.8rem; opacity: 0.5; }
+        /* Python Output Toast */
+        #python-output {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--kiwi);
+            color: #2d3436;
+            padding: 20px 30px;
+            border-radius: 15px;
+            display: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            z-index: 1001;
+            animation: slideUp 0.4s ease;
+            border-left: 5px solid var(--mango);
+        }
+
+        @keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .hint-tag { position: fixed; bottom: 15px; left: 20px; font-size: 0.75rem; opacity: 0.4; }
     </style>
 </head>
 <body>
 
     <nav class="navbar">
         <div class="nav-buttons">
-            <span class="nav-btn">←</span>
-            <span class="nav-btn">→</span>
-            <span class="nav-btn">↻</span>
+            <span class="nav-btn" title="Go Back">◀</span>
+            <span class="nav-btn" title="Go Forward">▶</span>
+            <span class="nav-btn" title="Refresh" onclick="location.reload()">↻</span>
         </div>
         <div class="search-container">
-            <input type="text" class="search-bar" placeholder="Search or enter Proxy URL...">
+            <input type="text" class="search-bar" placeholder="Search Google or run Python code...">
         </div>
         <div class="right-icons">
-            <span class="nav-btn">★</span>
-            <span class="nav-btn" onclick="toggleSettings()">⚙️</span>
+            <span class="nav-btn" title="Bookmarks">★</span>
+            <span class="nav-btn" onclick="toggleSettings()" title="Settings">⚙️</span>
         </div>
     </nav>
 
     <div class="main-container">
         <aside id="sidebar">
-            <div class="tab active">🌐 Productivity Dashboard</div>
-            <div class="tab">🤖 AI Assistant</div>
-            <div class="tab">🎵 Music Playlist</div>
-            <div class="tab">🎨 Creative Studio</div>
+            <div style="font-size: 0.8rem; font-weight: bold; opacity: 0.5; margin-bottom: 10px; padding-left: 10px;">TABS</div>
+            <div class="tab active">🏠 Home Dashboard</div>
+            <div class="tab">🛡️ Proxy Tunnel</div>
+            <div class="tab">📁 My Downloads</div>
+            <div class="tab">📜 Browsing History</div>
         </aside>
         
-        <main style="flex-grow: 1; display: flex; align-items: center; justify-content: center; background: #fff;">
-            <h1>Welcome to Proxy Browser</h1>
+        <main class="viewport">
+            <h1 style="font-size: 3rem; margin-bottom: 10px;">Proxy Browser</h1>
+            <p style="opacity: 0.6; max-width: 500px;">Your private gateway to the web. Powered by Python for smart calculations and instant searches.</p>
         </main>
     </div>
 
-    <div id="settingsModal" class="modal">
-        <h3>Browser Settings</h3>
-        <hr><br>
-        <p>Choose Theme:</p>
-        <div class="theme-grid">
-            <button class="theme-btn" style="background: #ffb347;" onclick="setTheme('mango')">Mango Kiwi</button>
-            <button class="theme-btn" style="background: #2d3436;" onclick="setTheme('midnight')">Midnight</button>
-            <button class="theme-btn" style="background: #ff7675;" onclick="setTheme('strawberry')">Strawberry</button>
-            <button class="theme-btn" style="background: #eee; color: #333;" onclick="setTheme('light')">Light</button>
+    <div id="modalOverlay" class="modal-overlay" onclick="toggleSettings()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2 style="margin-bottom: 5px;">Settings</h2>
+            <p style="font-size: 0.9rem; opacity: 0.6; margin-bottom: 20px;">Personalize your browsing experience</p>
+            
+            <label style="font-weight: bold; font-size: 0.9rem;">Interface Theme</label>
+            <div class="theme-grid">
+                <button class="theme-btn" style="background: linear-gradient(135deg, #ffb347, #badc58);" onclick="setTheme('mango')">Mango Kiwi</button>
+                <button class="theme-btn" style="background: #2d3436;" onclick="setTheme('midnight')">Midnight</button>
+                <button class="theme-btn" style="background: #ff7675;" onclick="setTheme('strawberry')">Strawberry</button>
+                <button class="theme-btn" style="background: #eee; color: #333;" onclick="setTheme('light')">Light Mode</button>
+            </div>
+
+            <label style="font-weight: bold; font-size: 0.9rem;">Auto-Delete History</label>
+            <select style="width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #ddd; outline: none;">
+                <option>After 3 days</option>
+                <option>After 1 week</option>
+                <option>After 1 month</option>
+                <option>Never</option>
+            </select>
+
+            <button onclick="toggleSettings()" style="width: 100%; padding: 12px; margin-top: 25px; border-radius: 12px; border: none; background: var(--text); color: white; cursor: pointer; font-weight: bold;">Save & Close</button>
         </div>
-        <br>
-        <p>Auto-Delete History:</p>
-        <select style="width: 100%; padding: 5px; margin-top: 5px;">
-            <option>Every 3 days</option>
-            <option>Every month</option>
-            <option>Never</option>
-        </select>
-        <br><br>
-        <button onclick="toggleSettings()" style="width: 100%; padding: 10px; cursor: pointer;">Close</button>
     </div>
 
-    <div class="hint">Press <b>Alt + Z</b> to toggle tabs</div>
+    <div id="python-output"></div>
+    <div class="hint-tag">Shortcut: <b>Alt + Z</b> to toggle tabs</div>
 
     <script>
         // Toggle Sidebar with Alt + Z
@@ -170,28 +226,66 @@
             }
         });
 
-        // Theme Switcher Logic
+        // Theme Switcher
         function setTheme(theme) {
             const root = document.querySelector(':root');
             if (theme === 'mango') {
                 root.style.setProperty('--bg', '#fdfcf0');
                 root.style.setProperty('--sidebar', '#f2f0d8');
-                root.style.setProperty('--kiwi', '#badc58');
+                root.style.setProperty('--text', '#2d3436');
+                root.style.setProperty('--tab-hover', '#e0ddc0');
             } else if (theme === 'midnight') {
-                root.style.setProperty('--bg', '#1e272e');
-                root.style.setProperty('--sidebar', '#2d3436');
+                root.style.setProperty('--bg', '#121212');
+                root.style.setProperty('--sidebar', '#1e1e1e');
                 root.style.setProperty('--text', '#ffffff');
+                root.style.setProperty('--tab-hover', '#333');
             } else if (theme === 'strawberry') {
                 root.style.setProperty('--bg', '#fff5f5');
                 root.style.setProperty('--sidebar', '#fed7d7');
-                root.style.setProperty('--kiwi', '#ff7675');
+                root.style.setProperty('--text', '#4a1010');
+                root.style.setProperty('--tab-hover', '#feb2b2');
+            } else if (theme === 'light') {
+                root.style.setProperty('--bg', '#ffffff');
+                root.style.setProperty('--sidebar', '#f8f9fa');
+                root.style.setProperty('--text', '#2d3436');
+                root.style.setProperty('--tab-hover', '#e9ecef');
             }
         }
 
         function toggleSettings() {
-            const modal = document.getElementById('settingsModal');
+            const modal = document.getElementById('modalOverlay');
             modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
         }
+    </script>
+
+    <script type="py">
+        from pyscript import document, window
+
+        def handle_search(event):
+            if event.key == "Enter":
+                user_input = document.querySelector(".search-bar").value
+                output_div = document.querySelector("#python-output")
+                
+                try:
+                    # Attempt to evaluate as a Python math expression
+                    # Note: eval is used here for a browser demo context
+                    result = eval(user_input)
+                    output_div.innerHTML = f"<strong>Python Result:</strong> {result}"
+                    output_div.style.display = "block"
+                    
+                    # Hide the result after 5 seconds
+                    window.setTimeout(hide_output, 5000)
+                except:
+                    # If it's not a math expression, treat as a Google search
+                    search_url = f"https://www.google.com/search?q={user_input}"
+                    window.open(search_url, "_blank")
+
+        def hide_output():
+            document.querySelector("#python-output").style.display = "none"
+
+        # Bind the keypress event to our search bar
+        search_bar = document.querySelector(".search-bar")
+        search_bar.onkeypress = handle_search
     </script>
 </body>
 </html>
