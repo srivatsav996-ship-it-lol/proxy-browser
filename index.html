@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proxy Browser | Mango Kiwi Edition</title>
+    <style>
+        :root {
+            --bg: #fdfcf0;
+            --accent: #ffb347;
+            --sidebar: #f2f0d8;
+            --text: #2d3436;
+            --tab-hover: #e0ddc0;
+            --strawberry: #ff7675;
+            --midnight: #2d3436;
+            --mango: #ffb347;
+            --kiwi: #badc58;
+        }
+
+        /* Basic Reset */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Top Navigation */
+        .navbar {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .nav-buttons { display: flex; gap: 15px; margin-right: 20px; }
+        .nav-btn { cursor: pointer; font-size: 1.2rem; opacity: 0.7; transition: 0.2s; }
+        .nav-btn:hover { opacity: 1; color: var(--kiwi); }
+
+        .search-container { flex-grow: 1; display: flex; justify-content: center; }
+        .search-bar {
+            width: 60%;
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .search-bar:focus { border-color: var(--mango); }
+
+        .right-icons { display: flex; gap: 15px; margin-left: 20px; }
+
+        /* Sidebar Tabs */
+        .main-container { display: flex; flex-grow: 1; height: calc(100vh - 60px); }
+
+        #sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            border-right: 1px solid rgba(0,0,0,0.05);
+            padding: 20px 10px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateX(0);
+        }
+
+        #sidebar.hidden { transform: translateX(-100%); position: absolute; }
+
+        .tab {
+            padding: 12px 15px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .tab:hover { background: var(--tab-hover); }
+        .tab.active { background: white; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        /* Settings Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            min-width: 300px;
+        }
+
+        .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
+        .theme-btn { padding: 10px; border: none; border-radius: 5px; cursor: pointer; color: white; }
+
+        /* Keyboard Shortcut Hint */
+        .hint { position: fixed; bottom: 10px; right: 10px; font-size: 0.8rem; opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-buttons">
+            <span class="nav-btn">←</span>
+            <span class="nav-btn">→</span>
+            <span class="nav-btn">↻</span>
+        </div>
+        <div class="search-container">
+            <input type="text" class="search-bar" placeholder="Search or enter Proxy URL...">
+        </div>
+        <div class="right-icons">
+            <span class="nav-btn">★</span>
+            <span class="nav-btn" onclick="toggleSettings()">⚙️</span>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <aside id="sidebar">
+            <div class="tab active">🌐 Productivity Dashboard</div>
+            <div class="tab">🤖 AI Assistant</div>
+            <div class="tab">🎵 Music Playlist</div>
+            <div class="tab">🎨 Creative Studio</div>
+        </aside>
+        
+        <main style="flex-grow: 1; display: flex; align-items: center; justify-content: center; background: #fff;">
+            <h1>Welcome to Proxy Browser</h1>
+        </main>
+    </div>
+
+    <div id="settingsModal" class="modal">
+        <h3>Browser Settings</h3>
+        <hr><br>
+        <p>Choose Theme:</p>
+        <div class="theme-grid">
+            <button class="theme-btn" style="background: #ffb347;" onclick="setTheme('mango')">Mango Kiwi</button>
+            <button class="theme-btn" style="background: #2d3436;" onclick="setTheme('midnight')">Midnight</button>
+            <button class="theme-btn" style="background: #ff7675;" onclick="setTheme('strawberry')">Strawberry</button>
+            <button class="theme-btn" style="background: #eee; color: #333;" onclick="setTheme('light')">Light</button>
+        </div>
+        <br>
+        <p>Auto-Delete History:</p>
+        <select style="width: 100%; padding: 5px; margin-top: 5px;">
+            <option>Every 3 days</option>
+            <option>Every month</option>
+            <option>Never</option>
+        </select>
+        <br><br>
+        <button onclick="toggleSettings()" style="width: 100%; padding: 10px; cursor: pointer;">Close</button>
+    </div>
+
+    <div class="hint">Press <b>Alt + Z</b> to toggle tabs</div>
+
+    <script>
+        // Toggle Sidebar with Alt + Z
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key.toLowerCase() === 'z') {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.toggle('hidden');
+            }
+        });
+
+        // Theme Switcher Logic
+        function setTheme(theme) {
+            const root = document.querySelector(':root');
+            if (theme === 'mango') {
+                root.style.setProperty('--bg', '#fdfcf0');
+                root.style.setProperty('--sidebar', '#f2f0d8');
+                root.style.setProperty('--kiwi', '#badc58');
+            } else if (theme === 'midnight') {
+                root.style.setProperty('--bg', '#1e272e');
+                root.style.setProperty('--sidebar', '#2d3436');
+                root.style.setProperty('--text', '#ffffff');
+            } else if (theme === 'strawberry') {
+                root.style.setProperty('--bg', '#fff5f5');
+                root.style.setProperty('--sidebar', '#fed7d7');
+                root.style.setProperty('--kiwi', '#ff7675');
+            }
+        }
+
+        function toggleSettings() {
+            const modal = document.getElementById('settingsModal');
+            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+        }
+    </script>
+</body>
+</html>
